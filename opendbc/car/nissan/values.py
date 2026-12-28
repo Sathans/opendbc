@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from enum import Enum, IntFlag
 
 from opendbc.car import Bus, CarSpecs, DbcDict, PlatformConfig, Platforms, uds
-from opendbc.car.lateral import AngleSteeringLimits
+from opendbc.car.lateral import AngleSteeringLimitsVM
 from opendbc.car.structs import CarParams
 from opendbc.car.docs_definitions import CarDocs, CarFootnote, CarHarness, CarParts, Column
 from opendbc.car.fw_query_definitions import FwQueryConfig, Request, StdQueries
@@ -11,12 +11,13 @@ Ecu = CarParams.Ecu
 
 
 class CarControllerParams:
-  ANGLE_LIMITS: AngleSteeringLimits = AngleSteeringLimits(
-    # When output steering Angle not within range -1311 and 1310,
-    #   CANPacker packs wrong angle output to be decoded by panda
+  STEER_STEP = 1  # Angle command is sent every control frame
+
+  ANGLE_LIMITS: AngleSteeringLimitsVM = AngleSteeringLimitsVM(
+    # When output steering angle not within range -1311 and 1310,
+    # CANPacker packs wrong angle output to be decoded by panda
     600,  # deg, reasonable limit
-    ([0., 5., 15.], [5., .8, .15]),
-    ([0., 5., 15.], [5., 3.5, 0.4]),
+    MAX_ANGLE_RATE=5,  # Keep the existing low-speed cap (deg/control frame)
   )
 
   LKAS_MIN_TORQUE = 0.2             # Adequate torque when overriding without faulting

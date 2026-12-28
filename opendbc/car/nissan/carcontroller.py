@@ -1,11 +1,10 @@
-import numpy as np
 from opendbc.can import CANPacker
-from opendbc.car import Bus, DT_CTRL, structs
-from opendbc.car.lateral import apply_std_steer_angle_limits
+from opendbc.car import Bus, structs
+from opendbc.car.lateral import apply_steer_angle_limits_vm
 from opendbc.car.interfaces import CarControllerBase
 from opendbc.car.nissan import nissancan
 from opendbc.car.nissan.values import CAR, CarControllerParams
-from opendbc.car.common.filter_simple import FirstOrderFilter
+from opendbc.car.vehicle_model import VehicleModel
 
 from opendbc.sunnypilot.car.nissan.icbm import IntelligentCruiseButtonManagementInterface
 
@@ -18,10 +17,9 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
     IntelligentCruiseButtonManagementInterface.__init__(self, CP, CP_SP)
     self.car_fingerprint = CP.carFingerprint
 
-    self.angle_filter = FirstOrderFilter(0.0, 0.1, DT_CTRL)
-
     self.apply_angle_last = 0
 
+    self.VM = VehicleModel(CP)
     self.packer = CANPacker(dbc_names[Bus.pt])
 
   def update(self, CC, CC_SP, CS, now_nanos):
@@ -34,16 +32,9 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
     ### STEER ###
     steer_hud_alert = 1 if hud_control.visualAlert in (VisualAlert.steerRequired, VisualAlert.ldw) else 0
 
-    # At low speeds and at high steering angles, EPS is sensitive to jitter in angle request. Smooth to fix uncomfortable response.
-    if CC.latActive:
-      self.angle_filter.update_alpha(float(np.interp(CS.out.vEgo, [5, 10, 20], [0.2, 0.1, 0.0])))
-      self.angle_filter.update(actuators.steeringAngleDeg)
-    else:
-      self.angle_filter.x = actuators.steeringAngleDeg
-
-    # windup slower
-    self.apply_angle_last = apply_std_steer_angle_limits(self.angle_filter.x, self.apply_angle_last, CS.out.vEgoRaw,
-                                                         CS.out.steeringAngleDeg, CC.latActive, CarControllerParams.ANGLE_LIMITS)
+    self.apply_angle_last = apply_steer_angle_limits_vm(
+      actuators.steeringAngleDeg, self.apply_angle_last, CS.out.vEgoRaw, CS.out.steeringAngleDeg,
+      CC.latActive, CarControllerParams, self.VM)
 
     lkas_max_torque = 0
     if CC.latActive:
