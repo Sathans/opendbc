@@ -63,14 +63,14 @@ class CAR(Platforms):
   )
   NISSAN_LEAF = NissanPlatformConfig(
     [NissanCarDocs("Nissan Leaf 2018-23", video="https://youtu.be/vaMbtAh_0cY")],
-    NissanCarSpecs(wheelbase=2.705),
+    NissanCarSpecs(wheelbase=2.700),  # 106.3 in per Nissan's 2018 press kit
     {Bus.pt: 'nissan_leaf_2018_generated'},
   )
   # Leaf with ADAS ECU found behind instrument cluster instead of glovebox
   # Currently the only known difference between them is the inverted seatbelt signal.
   NISSAN_LEAF_IC = NissanPlatformConfig(
     [NissanCarDocs("Nissan Leaf IC 2018-23", video="https://youtu.be/vaMbtAh_0cY")],
-    NissanCarSpecs(wheelbase=2.705),
+    NissanCarSpecs(wheelbase=2.700),
     {Bus.pt: 'nissan_leaf_2018_generated'},
   )
   NISSAN_ROGUE = NissanPlatformConfig(
