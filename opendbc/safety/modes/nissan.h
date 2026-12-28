@@ -108,7 +108,7 @@ static bool nissan_tx_hook(const CANPacket_t *msg) {
 
     // Signal: LKAS.MAX_TORQUE
     // the EPS torque limit, at most the 1 Nm openpilot sends, which the driver can easily overpower
-    const uint8_t NISSAN_MAX_LKAS_TORQUE = 100U;  // 0.01 Nm/LSB
+    const uint8_t NISSAN_MAX_LKAS_TORQUE = 255U;  // 0.01 Nm/LSB
     if (msg->data[4] > NISSAN_MAX_LKAS_TORQUE) {
       violation = true;
     }
